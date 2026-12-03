@@ -633,6 +633,7 @@ button.wk-dot:hover{border-color:var(--coral);box-shadow:0 0 0 3px var(--coral-s
 .cal-w{font-family:var(--diary);font-size:15px}
 .cal-dots i{background:var(--surface);border:1.2px solid var(--ink);opacity:.55;box-sizing:border-box}   /* 안 쓴 날: 얇은 검정 테두리 + 흰 바탕 */
 .cal-dots i.on{background:var(--c);border-color:var(--c);opacity:1}
+.cal-dots i.dr{border:1.5px dashed #E5484D;opacity:1;background:var(--surface)}
 /* 일기 탭의 하위 탭 (내 일기 · 아이들 현황 · 하루 · 책장 · 리포트) */
 .dtabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 18px}
 .dtab{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink2);font-weight:700;font-size:15px}
@@ -1263,6 +1264,15 @@ html.is-app .cm-bub{-webkit-touch-callout:none;-webkit-user-select:none;user-sel
 .kw-streak{flex:none;padding:6px 14px;border-radius:999px;background:var(--butter-soft);font-weight:750;font-size:13px;white-space:nowrap}
 .kw-due{margin:0 0 12px;padding:12px 16px;border-radius:14px;border:1.5px solid var(--butter);background:var(--butter-soft);font-weight:750}
 .kw-day{display:flex;align-items:center;gap:8px;margin:0 0 6px}
+.wday{margin:4px 0 12px;display:grid;gap:6px}
+.wday-chips{display:flex;flex-wrap:wrap;gap:6px}
+.wday-c{min-height:40px;padding:0 16px;border-radius:20px;border:1.5px solid var(--line);background:var(--surface);font:inherit;font-weight:650;display:inline-flex;align-items:center;gap:4px;cursor:pointer;position:relative;color:var(--ink)}
+.wday-c.on{border-color:var(--sage);background:color-mix(in srgb,var(--sage) 14%,var(--surface));color:var(--sage)}
+.wday-pick input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.wday-now{margin:0;font-size:15px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}.wday-now b{font-size:17px}
+.wday-now em{font-style:normal;font-size:12.5px;font-weight:700;color:#fff;background:var(--coral,#EF6F53);border-radius:10px;padding:2px 9px}
+.wday-sync{margin-left:auto;font-size:12px;color:var(--ink2)}
+.wday.past{background:color-mix(in srgb,var(--butter-soft,#fff6d6) 70%,transparent);border-radius:16px;padding:8px 10px}
 .kw-dchip{min-height:36px;padding:0 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);font-weight:650;cursor:pointer}
 .kw-dchip.on{border-color:var(--sage);background:color-mix(in srgb,var(--sage) 14%,var(--surface));color:var(--sage)}
 .kw-day b{margin-left:4px}
@@ -1598,6 +1608,7 @@ html.is-app .seo-intro, html.has-login .seo-intro{display:none}
 .consent-l input{margin-top:3px;flex:none;width:18px;height:18px}
 .consent-ban{border:2px solid var(--coral);background:var(--coral-soft)}
 .wip-ban{display:flex;align-items:center;gap:12px;border:2px dashed var(--butter);background:var(--butter-soft)}
+.wip-ban.unsent{border-color:#E5484D;background:color-mix(in srgb,#E5484D 9%,var(--surface))}.wip-ban.unsent b{color:#C2373C}
 .wip-ban > span{font-size:24px}
 .wip-ban p{flex:1;margin:0;display:flex;flex-direction:column;min-width:0}
 .wip-ban small{color:var(--ink2);font-size:13px}
@@ -3908,6 +3919,8 @@ function makeDemo(){
       await api.addUserGroup(u.uid,gid); return gid; },
     async list(gid,c){ return Object.entries(sub(gid,c)).map(([id,v])=>({id,...v})); },
     async add(gid,c,data){ const id=rid(); sub(gid,c)[id]={...data}; save(); if(c==="chats") chatPing(gid); return id; },
+    newId(){ return rid(); },
+    async put(gid,c,id,data){ sub(gid,c)[id]={...(sub(gid,c)[id]||{}),...data}; save(); },
     async update(gid,c,id,data){ Object.assign(sub(gid,c)[id],data); save(); if(c==="chats") chatPing(gid); },
     async remove(gid,c,id){ delete sub(gid,c)[id]; save(); if(c==="chats") chatPing(gid); },
     async countVisit(){},
@@ -4057,6 +4070,8 @@ async function makeFirebase(){
       s=>cb(s.docs.map(d=>({id:d.id,...d.data()})).reverse()), e=>console.warn("채팅을 불러오지 못했어요",e)); },
     async oldChats(gid,before){ const s=await F.getDocs(F.query(col(gid,"chats"),F.where("createdAt","<",before),F.limit(50))); return s.docs.map(d=>({id:d.id,...d.data()})); },
     async add(gid,c,data){ const r=await F.addDoc(col(gid,c),data); return r.id; },
+    newId(gid,c){ return F.doc(col(gid,c)).id; },   // 💾 (2026-12-03) 저장 전에 번호를 정해 두면, 다시 올려도 같은 일기 하나예요
+    async put(gid,c,id,data){ await F.setDoc(F.doc(db,"groups",gid,c,id),data,{merge:true}); },
     async update(gid,c,id,data){ await F.updateDoc(F.doc(db,"groups",gid,c,id),data); },
     async remove(gid,c,id){ await F.deleteDoc(F.doc(db,"groups",gid,c,id)); },
     async uploadMedia(path,blob,where){ const r=ST.ref(bucketOf(where),path); await ST.uploadBytes(r,blob,{contentType:blob.type||"application/octet-stream",cacheControl:"public, max-age=31536000"}); /* 한 번 본 사진은 다시 받지 않게 */ return { url: await ST.getDownloadURL(r), path }; },
@@ -5470,7 +5485,7 @@ const homeDay = () => { const t=todayStr(); if(S.homeDay) return S.homeDay<t ? S
   return t; };
 function heroDate(){
   const t=todayStr(), hd=homeDay(), mine=findDiary(S.me.id,hd);
-  const cta = hd===t ? homeCta(mine) : mine?.status==="submitted"
+  const cta = (hd===t || !S.homeDay) ? homeCta(findDiary(S.me.id,t)) : mine?.status==="submitted"
     ? `<button class="btn btn-ghost" data-act="open-diary" data-id="${mine.id}">${ic("book")}이날 내 일기 보기</button>`
     : `<button class="btn btn-primary" data-act="write" data-date="${hd}">${ic("pen")}${mine?"이날 일기 이어 쓰기":"이날 일기 쓰기"}</button>`;
   return `<section class="hero-date"><div><p class="muted">${hd===t?"오늘":hd===addDays(t,-1)?"어제":"지난 날"}</p>
@@ -5491,7 +5506,7 @@ function viewHomeCalendar(){
     return `<button class="${cls}" data-act="cal-day" data-v="${d}" aria-label="${fmtLong(d)}${hol?" "+hol:""}, 일정 ${list.length}개, ${who.length}명 씀">
       <span class="cal-n">${+d.slice(8)}${hol?`<small>${hol}</small>`:""}</span>
       <span class="cal-sc">${list.slice(0,2).map(s=>`<em>${s.time?esc(s.time)+" ":""}${esc(s.title)}</em>`).join("")}${list.length>2?`<em class="more">+${list.length-2}</em>`:""}</span>
-      <span class="cal-dots">${d<=t?ps.map(p=>`<i class="${submittedOn(p.id,d)?"on":""}" style="--c:${pdot(p)}"></i>`).join(""):""}</span></button>`; }).join("");
+      <span class="cal-dots">${d<=t?ps.map(p=>`<i class="${submittedOn(p.id,d)?"on":(p.id===S.me?.id && findDiary(p.id,d)?.status==="draft")?"dr":""}" style="--c:${pdot(p)}"${(p.id===S.me?.id && !submittedOn(p.id,d) && findDiary(p.id,d)?.status==="draft")?' title="아직 안 올린 일기"':""}></i>`).join(""):""}</span></button>`; }).join("");
   return `${S.tab==="cal"?"":heroDate()}
   <section class="block cal" aria-labelledby="h-cal">
     <div class="cal-h"><button class="icon-btn" data-act="cal-move" data-v="-1" aria-label="지난달">${ic("back")}</button>
@@ -6831,12 +6846,19 @@ function syncLen(){
   const pen=document.getElementById("kw-pencil"); if(pen) pen.style.left=`calc(${p.pct}% - 12px)`;
   const m=document.getElementById("kw-msg"); if(m) m.textContent=p.msg;
 }
+// 📅 날짜 줄 (2026-12-03): 어른 · 아이 · 앱 · 웹 모든 쓰기 화면에 같은 모양. 지난 날 일기를 어느 메뉴에서 들어와도 바로 골라 써요
+function wDayBar(d){
+  const t=todayStr(), past=d.date<t, chips=[[t,"오늘"],[addDays(t,-1),"어제"],[addDays(t,-2),"그저께"]];
+  return `<div class="wday ${past?"past":""}"><div class="wday-chips">${chips.map(([v,l])=>`<button type="button" class="wday-c ${d.date===v?"on":""}" data-act="w-day" data-v="${v}">${l}</button>`).join("")}
+    <label class="wday-c wday-pick ${chips.some(c=>c[0]===d.date)?"":"on"}">📅 다른 날<input type="date" id="w-date" value="${d.date}" max="${t}" aria-label="다른 날짜 고르기"></label></div>
+    <p class="wday-now"><b>${fmtLong(d.date)}</b> 일기${past?` <em>지난 날</em>`:""}<span class="wday-sync" id="w-sync" aria-live="polite"></span></p></div>`;
+}
 function kwHead(d){
   const t=todayStr(), y=addDays(t,-1), st=kwStreak(), sub=d.status==="submitted";
   return `<div class="sub-top"><button class="btn btn-ghost sm" data-act="back">${ic("back")}나가기</button><span class="muted">${sub?"제출한 일기를 고치고 있어요":d.status==="draft"?"임시 저장된 일기예요":""}</span></div>
     <header class="kw-head">${av(S.me,48)}<div class="kw-hl"><h2>${esc(kidN(S.me))}의 일기장</h2><small>${gradeName(S.me.grade)?gradeName(S.me.grade)+" · ":""}${fmtLong(d.date)}</small></div><span class="kw-streak">${charHTML(S.me)} ${st?`${st}일째 쓰는 중!`:"오늘부터 시작!"}</span></header>
     ${d.date===t&&!sub?`<div class="kw-due">📓 오늘 일기는 저녁 8시 전에 써요!</div>`:""}
-    <div class="kw-day"><button class="kw-dchip ${d.date===t?"on":""}" data-act="w-day" data-v="${t}">오늘</button><button class="kw-dchip ${d.date===y?"on":""}" data-act="w-day" data-v="${y}">어제</button><b>${fmtLong(d.date)}</b></div>`;
+    ${wDayBar(d)}`;
 }
 function kwQuestion(d){
   if(S.kwQ==null) S.kwQ=Math.floor(Math.random()*KID_QS.length);
@@ -6848,9 +6870,10 @@ function viewWrite(){
   const kp=kid?kwProgress():null;
   return `<div class="write ${kid?"kw":""}">
     ${kid?kwHead(d):IS_APP
-      ? `<div class="sub-top w-top"><button class="btn btn-ghost sm" data-act="back">${ic("back")}나가기</button><label class="sr" for="w-date">날짜</label><input type="date" id="w-date" value="${d.date}" max="${todayStr()}"><span class="muted">${submitted?"고치는 중":d.status==="draft"?"임시 저장됨":"새 일기"}</span></div>`
+      ? `<div class="sub-top w-top"><button class="btn btn-ghost sm" data-act="back">${ic("back")}나가기</button><span class="muted">${submitted?"고치는 중":d.status==="draft"?"임시 저장됨":"새 일기"}</span></div>`
       : `<div class="sub-top"><button class="btn btn-ghost sm" data-act="back">${ic("back")}나가기</button><span class="muted">${submitted?(child?"제출한 일기를 고치고 있어요":"올린 일기를 고치고 있어요"):d.status==="draft"?"임시 저장된 일기예요":"새 일기"}</span></div>
-    <label class="date-l">날짜<input type="date" id="w-date" value="${d.date}" max="${todayStr()}"></label>`}
+`}
+    ${kid?"":wDayBar(d)}
     ${IS_APP?wmApp(d):`<div class="wm">
       <fieldset class="wm-row"><legend>날씨</legend><div class="wm-opts">${WEATHERS.map(([k,l,e])=>`<label class="wm-o" title="${l}"><input type="radio" name="weather" value="${k}" ${d.weather===k?"checked":""} aria-label="${l}"><span>${e}</span></label>`).join("")}</div><em class="wm-now" id="wm-weather">${weatherOf(d.weather)?.[1]||""}</em></fieldset>
       <fieldset class="wm-row"><legend>기분</legend><div class="wm-opts">${MOODS.map(([k,l,,e])=>`<label class="wm-o" title="${l}"><input type="radio" name="mood" value="${k}" ${d.mood===k?"checked":""} aria-label="${l}"><span>${e}</span></label>`).join("")}</div><em class="wm-now" id="wm-mood">${MOODS.find(m=>m[0]===d.mood)?.[1]||""}</em></fieldset>
@@ -8232,6 +8255,33 @@ async function importOld(fd){
   toast(nd||nu||nc||nq?`새 일기 ${nd}편 · 고친 일기 ${nu}편 · 댓글 ${nc}개 · 퀴즈 낱말 ${nq}개를 가져왔어요`:"새로 가져올 일기가 없어요");
 }
 
+// 💾 저장 지키기 (2026-12-03, 12/2 일기 두 편이 서버에 닿지 못하고 사라진 일 뒤에)
+//  · 서버가 15초 안에 답이 없으면 '못 올렸어요'를 분명히 알리고, 글은 휴대폰에 지켜 둬요 (그 전엔 '올리는 중'으로 끝없이 기다렸어요)
+//  · 쓰는 동안 서버에도 임시 저장 (srvDraftLater) → 앱이 꺼져도 달력에서 '이어 쓰기'
+const withTimeout = (p,ms=15000) => Promise.race([p, new Promise((_,rej)=>setTimeout(()=>rej(Object.assign(new Error("인터넷이 느려서 아직 못 올렸어요"),{code:"timeout"})),ms))]);
+function saveFailed(e){
+  if(!(e?.code==="timeout" || /network|unavailable|offline|failed-precondition/i.test(String(e?.code||e?.message||"")))) return false;
+  wipNow(); S.saveFail=true; render();
+  setTimeout(()=>toast("인터넷이 불안해서 아직 못 올렸어요. 글은 이 휴대폰에 지켜 두었으니, 잠시 뒤 [올리기]를 한 번 더 눌러 주세요"),200);
+  return true;
+}
+let srvT=0, srvBusy=false;
+function srvDraftLater(){ clearTimeout(srvT); srvT=setTimeout(srvDraftNow,8000); }
+async function srvDraftNow(){
+  const d=S.draft; if(!d || !S.me || !S.gid || S.sub?.type!=="write" || S.busy || srvBusy) return;
+  if(d.status==="submitted" || (d.text||"").trim().length<5) return;   // 올린 일기를 고치는 중이면 휴대폰에만 보관해요
+  srvBusy=true;
+  try{
+    const data={profileId:S.me.id,date:d.date,mood:d.mood||"",weather:d.weather||"",prompt:d.prompt||"",title:(d.title||"").trim(),text:d.text,status:"draft",updatedAt:Date.now()};
+    if(S.user?.uid) data.by=S.user.uid;
+    if(!d.id){ d.id=B.newId(S.gid,"diaries"); data.createdAt=Date.now(); await withTimeout(B.put(S.gid,"diaries",d.id,{...data,photos:[],audio:null,location:null,tags:[]})); }
+    else await withTimeout(B.update(S.gid,"diaries",d.id,data));
+    d.status="draft";
+    const ex=S.diaries.find(x=>x.id===d.id); if(ex) Object.assign(ex,data); else S.diaries.push({id:d.id,photos:[],tags:[],...data});
+    const n=document.getElementById("w-sync"); if(n) n.textContent=`서버에 임시 저장됨 ✓ ${new Date().toTimeString().slice(0,5)}`;
+  }catch(e){ const n=document.getElementById("w-sync"); if(n) n.textContent="인터넷이 불안해요 · 휴대폰에 보관 중"; }
+  finally{ srvBusy=false; }
+}
 async function saveDiary(status){
   const d=S.draft, child=S.me.type==="child";
   if(!d.text.trim()){ toast("일기 내용을 써 주세요"); return; }
@@ -8250,7 +8300,11 @@ async function saveDiary(status){
   if(S.user?.uid) data.by=S.user.uid;   // 🔔 올린 휴대폰의 로그인 (2026-10-24): 엄마 휴대폰으로 아이가 썼을 때 그 휴대폰엔 '○○이가 썼어요' 알림을 안 보내요
   if(d.pen){ data.aiChecked=true; data.aiResult=penResult(d); }
   else if(d.aiChecked){ data.aiChecked=true; data.aiResult=d.aiResult; }
-  if(!d.id){ data.createdAt=Date.now(); d.id=await B.add(S.gid,"diaries",{...data,photos:[],audio:null,location:null,tags:[]}); }
+  clearTimeout(srvT); wipNow();   // 📱 올리기 전에 휴대폰에 한 번 더 보관
+  try{
+    if(!d.id){ data.createdAt=Date.now(); d.id=B.newId(S.gid,"diaries"); await withTimeout(B.put(S.gid,"diaries",d.id,{...data,photos:[],audio:null,location:null,tags:[]})); }
+    else await withTimeout(B.update(S.gid,"diaries",d.id,data));
+  }catch(e){ if(saveFailed(e)) return; throw e; }
   // 올리는 것만 말해요 (2026-10-08: 사진만 넣어도 '사진과 소리'라고 나오던 것 고침)
   { const up=[d.photos.some(p=>p.blob)&&"사진", d.audio?.blob&&"소리", (d.hand||[]).some(h=>h.blob)&&"손글씨 사진"].filter(Boolean);
     if(up.length) toast(`${up.join(" · ")}${hasBatchim(up[up.length-1])?"을":"를"} 올리고 있어요`); }
@@ -8258,11 +8312,11 @@ async function saveDiary(status){
   Object.assign(data,{ photos:d.photos, audio:d.audio||null, location:d.location||null, talk:d.talk||null, hand:d.hand||[], handReads:d.handReads||0,
     tags:[...new Set([...d.tags,...extractTags(d.title+" "+d.text)])].slice(0,20) });
   const before = child ? new Set(stickersOf(S.me)) : null;   // 새 스티커를 받았는지 보려고
-  await B.update(S.gid,"diaries",d.id,data);
+  try{ await withTimeout(B.update(S.gid,"diaries",d.id,data)); }catch(e){ if(saveFailed(e)) return; throw e; }
   d.status=status; dropWip(d);   // 📱 서버에 저장됐으니 휴대폰에 보관하던 쓰던 일기는 지워요
   await reload("diaries");
   if(status==="submitted") planRemind();   // 📱 오늘 썼으면 오늘 일기 알림은 건너뛰어요
-  if(status==="submitted"){ toast(child?"제출했어요":"올렸어요"); buzz("ok"); S.sub={type:"diary",id:d.id}; S.draft=null; render(); window.scrollTo(0,0);
+  if(status==="submitted"){ toast(child?"제출했어요 ✓ 서버에 잘 저장됐어요":"올렸어요 ✓ 서버에 잘 저장됐어요"); buzz("ok"); S.sub={type:"diary",id:d.id}; S.draft=null; render(); window.scrollTo(0,0);
     const got = before ? STICKERS.filter(x=>!before.has(x[0]) && stickersOf(S.me).includes(x[0])) : [];
     if(got.length) setTimeout(()=>toast(`🎉 새 스티커를 받았어요! ${got.map(x=>x[1]+" "+x[2]).join(" · ")}`),1300);
     if(child) setTimeout(()=>streakCelebrate(S.me),700); }
@@ -8396,8 +8450,8 @@ document.addEventListener("input", e => {
     const prev = e.target.id==="w-text" ? S.draft.text : S.draft.title;
     if(e.target.value.length-prev.length >= KID_MAX_BURST){ e.target.value=prev; toast(KID_TYPE_MSG); return; }
   }
-  if(e.target.id==="w-text"){ S.draft.text=e.target.value; syncLen(); refreshPen(); saveWip(); }
-  else if(e.target.id==="w-title"){ S.draft.title=e.target.value; saveWip(); }
+  if(e.target.id==="w-text"){ S.draft.text=e.target.value; syncLen(); refreshPen(); saveWip(); srvDraftLater(); }
+  else if(e.target.id==="w-title"){ S.draft.title=e.target.value; saveWip(); srvDraftLater(); }
 });
 document.addEventListener("change", e => {
   const t=e.target;
@@ -8405,7 +8459,7 @@ document.addEventListener("change", e => {
   if(t.classList?.contains("chat-photo") && t.files?.[0]){ const file=t.files[0], ta=t.closest("form")?.querySelector(".chat-ta"); t.value=""; if(S.chatBusy){ toast("보내는 중이에요. 끝나면 사진을 다시 골라 주세요"); return; } sendChat(file, ta); return; }
   if(t.classList?.contains("al-files") && t.files?.length){ const fs=[...t.files]; t.value=""; albumPick(fs); return; }
   if(t.dataset?.alf==="place"){ const key=t.closest("[data-alrow]")?.dataset.alrow, st=alState(key); if(st){ st.place=t.value; findArea(st,key); } return; }
-  if(t.id==="w-date" && t.value){ changeDraftDate(t); return; }
+  if(t.id==="w-date" && t.value){ changeDraftDate(t); render(); return; }
   if((t.id==="w-photos" || t.id==="w-camera") && t.files?.length){ addPhotos([...t.files]); return; }
   if((t.id==="w-hand" || t.id==="w-hand-cam") && t.files?.length){ const fs=[...t.files]; t.value=""; addHand(fs); return; }
   if(t.id==="w-audio" && t.files?.[0]){ addAudioFile(t.files[0]); return; }
@@ -9052,7 +9106,7 @@ function wipNow(){ clearTimeout(wipT); const d=S.draft; if(!d || !S.me || !S.gid
 function saveWip(){ if(!S.draft || !S.me) return; clearTimeout(wipT); wipT=setTimeout(wipNow,300); }
 // 창을 닫거나 · 다른 탭 · 다른 앱으로 가는 순간에도 한 번 더 보관해요
 addEventListener("pagehide", ()=>{ if(S.sub?.type==="write") wipNow(); });
-document.addEventListener("visibilitychange", ()=>{ if(document.hidden && S.sub?.type==="write") wipNow(); });
+document.addEventListener("visibilitychange", ()=>{ if(document.hidden && S.sub?.type==="write"){ wipNow(); srvDraftNow(); } });
 // 첫 화면 띠: 이 기기에 보관된 쓰다 만 일기 (가장 최근 것 하나)
 function wipList(){ const out=[]; if(!S.me || !S.gid) return out; const pre=`iinote-wip-${S.gid}-${S.me.id}-`;
   try{ for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(!k?.startsWith(pre)) continue; let w=null; try{ w=JSON.parse(localStorage.getItem(k)); }catch(e){}
@@ -9060,7 +9114,12 @@ function wipList(){ const out=[]; if(!S.me || !S.gid) return out; const pre=`iin
     const o=findDiary(S.me.id,date); if(o && ((o.updatedAt||0)>w.at || o.text===w.text)){ localStorage.removeItem(k); continue; }   // 이미 저장됐으면 지워요
     out.push({date,at:w.at,n:countChars(w.text)}); } }catch(e){}
   return out.sort((a,b)=>b.at-a.at); }
-function wipBanner(){ if(S.sub) return ""; const w=wipList()[0]; if(!w) return "";
+function wipBanner(){ if(S.sub) return "";
+  const srv=S.diaries.filter(x=>x.profileId===S.me?.id && x.status==="draft" && (x.text||"").trim() && x.date<=todayStr()).map(x=>({date:x.date,at:x.updatedAt||0,n:countChars(x.text)}));
+  const all=[...wipList(),...srv.filter(x=>!wipList().some(w=>w.date===x.date))].sort((a,b)=>b.at-a.at), w=all[0]; if(!w) return "";
+  return `<section class="block wip-ban unsent" role="note"><span aria-hidden="true">⚠️</span><p><b>아직 올리지 않은 일기가 있어요${all.length>1?` (${all.length}편)`:""}</b><small>${fmtShort(w.date)} · ${w.n}자 · [이어 쓰기]에서 [올리기]를 눌러야 가족에게 보이고 연속 기록에 들어가요</small></p><button class="btn btn-primary sm" data-act="write" data-date="${w.date}">이어 쓰기</button></section>`;
+}
+function wipBannerOld(){ const w=wipList()[0]; if(!w) return "";
   return `<section class="block wip-ban" role="note"><span aria-hidden="true">✏️</span><p><b>쓰다 만 일기가 있어요</b><small>${fmtShort(w.date)} · ${w.n}자 · 이 기기에 보관해 두었어요</small></p><button class="btn btn-primary sm" data-act="write" data-date="${w.date}">이어 쓰기</button></section>`; }
 function restoreWip(){ if(!S.draft || !S.me) return;
   let w=null; try{ w=JSON.parse(ls.get(wipKey(S.draft),"null")); }catch(e){}
