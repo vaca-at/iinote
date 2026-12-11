@@ -1003,6 +1003,27 @@ form:has(input[name="role"][value="parent"]:checked) .child-only{display:none}
 .dcard-title{font-family:var(--diary);font-size:21px;margin:4px 0 0;line-height:1.35}
 .dcard-ex{margin:0;font-family:var(--diary);font-size:calc(var(--diary-size) * .82);line-height:1.5;color:var(--ink2);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 /* 🕊 가족 다툼 (2026-11-21): 쉬는 중 띠 · 댓글 아래 숨기기 / 오늘 하루 안 보기 · 부모님 소식의 다툼 칸 */
+/* 👪 AI 가족 총평 띠 (2026-12-11): 홈 위쪽 메뉴 줄 바로 아래 한 줄, 누르면 그 자리에서 펼쳐져요 */
+.fs-strip{margin:0 0 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface)}
+.fs-head{display:flex;align-items:center;gap:8px;width:100%;min-height:40px;padding:8px 12px;background:none;border:0;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.fs-head b{flex:none;font-size:13px;color:var(--coral-ink)}
+.fs-line{flex:1 1 auto;min-width:0;font-size:13px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fs-head i{flex:none;font-style:normal;color:var(--ink3);font-size:16px;transition:transform .15s}
+.fs-strip.open .fs-head i{transform:rotate(90deg)}
+.fs-body{padding:0 12px 12px;border-top:1px dashed var(--line)}
+.fs-body p{margin:10px 0 8px;font-size:14px;line-height:1.6;color:var(--ink)}
+.fs-bars{list-style:none;margin:0 0 6px;padding:0;display:grid;gap:5px}
+.fs-bars li{display:grid;grid-template-columns:minmax(0,64px) 1fr auto;align-items:center;gap:8px;font-size:12.5px}
+.fs-n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink2)}
+.fs-bar{height:6px;background:var(--surface2);border-radius:2px;overflow:hidden}
+.fs-bar i{display:block;height:100%;border-radius:2px}
+.fs-c{color:var(--ink3);white-space:nowrap}
+.fs-body small{display:block;font-size:11.5px;color:var(--ink3);line-height:1.45}
+/* ☑ 위젯 할 일 (앱 설정, 아이폰) */
+.wt-ins{display:grid;gap:6px;margin-top:8px}
+.wt-in{display:flex;align-items:center;gap:8px}
+.wt-in input[type=checkbox]{width:auto;flex:none}
+.wt-in input[type=text]{flex:1 1 auto;padding:8px 10px}
 .peace-strip{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 14px;padding:12px 14px;border:1.5px dashed var(--line);border-radius:16px;background:var(--surface)}
 .peace-strip p{margin:0;flex:1 1 220px;font-size:14px;line-height:1.55}
 .cmt-acts .hide-btn{color:#C4482E;font-weight:700}
@@ -5125,7 +5146,7 @@ function viewAppShell(){
     ${S.me.type==="child"?kidBar():""}
     ${S.newsOpen?viewNews():""}
     ${S.meMenu?viewMeMenu():""}
-    <main class="a-main ${home?"is-home":""}" id="main">${!S.sub && S.tab && !["home","mine","chat"].includes(S.tab)?`<button type="button" class="a-back" data-act="app-back">${ic("back")}뒤로</button>`:""}${noticeBar()}${dupBanner()}${body}</main>
+    <main class="a-main ${home?"is-home":""}" id="main">${!S.sub && S.tab && !["home","mine","chat"].includes(S.tab)?`<button type="button" class="a-back" data-act="app-back">${ic("back")}뒤로</button>`:""}${noticeBar()}${dupBanner()}${home?famSumStrip():""}${body}</main>
     ${""/* 상담 단추는 홈 달력을 가려서 뺐어요 (2026-11-06) → 더보기 › 도움 */}
     ${`<nav class="a-nav" aria-label="메뉴">
       ${nb("home","홈","home")}${nb("mine","내 일기","lay-diary")}
@@ -5360,7 +5381,7 @@ function viewMain(){
   if(S.sub?.type==="quiz") return viewQuizRun();
   if(S.sub?.type==="pdf") return viewPdf();
   // 홈 맨 아래: 카카오톡 공유 · 링크 복사 · 이용약관 · 개인정보처리방침 (로그인한 뒤에도 보이게)
-  if(!S.tab || S.tab==="home") return wipBanner()+consentBanner()+awardBanner()+viewHome()+greenBanners()+`<footer class="home-foot">${kakaoBtn(true)}<span class="links"><a class="link-btn" href="terms.html" target="_blank" rel="noopener">이용약관</a><a class="link-btn" href="privacy.html" target="_blank" rel="noopener">개인정보처리방침</a></span></footer>`;
+  if(!S.tab || S.tab==="home") return famSumStrip()+wipBanner()+consentBanner()+awardBanner()+viewHome()+greenBanners()+`<footer class="home-foot">${kakaoBtn(true)}<span class="links"><a class="link-btn" href="terms.html" target="_blank" rel="noopener">이용약관</a><a class="link-btn" href="privacy.html" target="_blank" rel="noopener">개인정보처리방침</a></span></footer>`;
   return ({home:viewHome,chat:viewChat,mine:viewMyDiary,kids:viewKidsStatus,cal:viewHomeCalendar,day:viewDayOpen,shelf:viewDiaryList,diary:viewDiaryList,album:viewAlbum,report:viewReport,quiz:viewQuizHome,family:viewFamily,settings:viewSettings,grow:viewGrow,env:viewEnv,manual:viewManual,backup:viewBackup,invite:viewInvite}[S.tab]||viewHome)();
 }
 
@@ -7770,6 +7791,7 @@ const acts = {
   "day-move": el => { const n=+el.dataset.v, t=todayStr(); S.dayView = n ? (()=>{ const d=addDays(S.dayView||t,n); return d>t?t:d; })() : t; render(); },
   "rh-tab": el => { S.rhTab=el.dataset.v; render(); },
   "rep-mode": el => { S.rep={mode:el.value, off:0}; render(); },
+  "fs-toggle": () => { S.fsOpen=!S.fsOpen; fsPatch(); },
   "rep-move": el => { const n=+el.dataset.v; S.rep=S.rep||{mode:"week",off:0}; S.rep.off = n ? Math.min(0, S.rep.off+n) : 0; render(); },
   "rep-ai": el => repMakeAI(el.dataset.id, el.dataset.v ? repLatest(el.dataset.v) : repPeriod()),
   pdf: () => go(()=>{ S.sub={type:"pdf"}; }),
@@ -9319,7 +9341,7 @@ function widgetData(){
   const dcard=d=>{ const p=prof(d.profileId); return {id:d.id, label:md(d.date), name:p?.name||"", color:pcol(p), text:cut(d.text,140)}; };
   const best=sub.filter(d=>clen(d)>=60).sort((a,b)=>clen(b)-clen(a)).slice(0,2), bestIds=new Set(best.map(d=>d.id));
   const notes=sub.filter(d=>!bestIds.has(d.id)&&!(d.photos||[]).length).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,2);
-  return {family:S.group?.name||"우리 가족", design:S.design==="knit"?"wongoji":S.design, photos:ph, kids, events:up, eventNote, cal, tt, chat, ddays, bdays, snap, weather, hols, best:best.map(dcard), notes:notes.map(dcard)};
+  return {todo:wTodoData(), family:S.group?.name||"우리 가족", design:S.design==="knit"?"wongoji":S.design, photos:ph, kids, events:up, eventNote, cal, tt, chat, ddays, bdays, snap, weather, hols, best:best.map(dcard), notes:notes.map(dcard)};
 }
 /* 🌤 위젯 날씨 (2026-10-09, 앱만): 위젯의 '날씨 켜기'를 누르면(iinote://weather) 위치를 한 번 묻고, 대략 위치(소수 둘째 자리 ≈ 1km)를
    Open-Meteo(무료 · 키 없음)에 보내 지금 날씨만 받아요. 위치 · 날씨는 이 기기에만 1시간 보관(ls iinote-wx), 서버에 저장 안 함 */
@@ -9392,6 +9414,81 @@ function npRows(){ const p=npref(), sw=(id,on,t,sub,dis)=>`<div class="set-row n
     ${sw("vib",p.vib&&!off,"알림 진동","",off)}
     ${sw("pop",p.pop&&!off,"화면 위에 잠깐 띄우기","다른 앱을 쓰고 있어도 화면 맨 위에 알림 글이 잠깐 내려와요. 끄면 알림 줄에만 쌓여요",off)}
     ${kinds}`; }
+/* 👪 AI 가족 총평 (2026-12-11): 홈 위쪽 메뉴 줄 바로 아래 한 줄 띠. 누르면 그 자리에서 펼쳐져 2~3문장 + 가족마다 작은 막대
+   이번 주(월요일 ~ 오늘) 가족마다 '일기 쓴 날 수 · 답글 수 · 하트 수' 숫자만 다홍펜 워커(mode "famsum")에 보내요. 일기 글 · 이름은 보내지 않아요
+   (이름 대신 [가족1] 같은 이름표를 보내고, 받은 글의 이름표를 이 휴대폰에서 이름으로 바꿔요). 하루 한 번만 만들고 이 기기에 보관(ls iinote-famsum-…) */
+var fsBusy=false, fsTried="";
+function famWeek(){ const t=todayStr(), mon=addDays(t,-((toDate(t).getDay()+6)%7)), days=[]; for(let d=mon; d<=t; d=addDays(d,1)) days.push(d); return {t,mon,days}; }
+function famStats(){ const {mon,days}=famWeek(), since=toDate(mon).getTime();
+  return sortedProfiles().map(p=>({p, days:days.filter(d=>submittedOn(p.id,d)).length,
+    replies:(S.comments||[]).filter(c=>!c.deleted && c.profileId===p.id && (c.createdAt||0)>=since).length,
+    hearts:(S.diaries||[]).reduce((n,d)=>n+((+(d.hearts||{})[p.id]||0)>=since?1:0),0)})); }
+const fsKey = () => `iinote-famsum-${S.gid}-${S.me?.id}`;
+function fsGet(){ try{ return JSON.parse(ls.get(fsKey(),"null")); }catch(e){ return null; } }
+// [가족1] → 이름 (뒤에 붙은 조사는 받침에 맞게: 은/는 · 이/가 · 을/를 · 과/와)
+function fsNames(s, ids){
+  const P={"은":["은","는"],"는":["은","는"],"이":["이","가"],"가":["이","가"],"을":["을","를"],"를":["을","를"],"과":["과","와"],"와":["과","와"]};
+  return String(s||"").replace(/\[가족(\d+)\](?:(은|는|이|가|을|를|과|와)(?=[\s.,!?·]|$))?/g,(m,n,j)=>{ const p=prof((ids||[])[n-1]); const nm=p?.name||"가족"; return nm+(j?ijosa(nm,...P[j]):""); })
+    .replace(/\[가족\d+\]/g,"가족"); }
+function famSumStrip(){
+  if(!S.me || !S.gid) return "";
+  const st=famStats(), {t,days}=famWeek(), c=fsGet(), ai=c?.date===t && c.line ? c : null;
+  const wrote=st.filter(x=>x.days>0).length, rep=st.reduce((n,x)=>n+x.replies,0);
+  const line = ai ? fsNames(ai.line, ai.ids) : `이번 주 ${wrote}명이 일기를 썼어요 · 답글 ${rep}개`;
+  const text = ai ? fsNames(ai.text, ai.ids) : (fsBusy ? "AI가 이번 주 숫자를 살펴보고 있어요." : "이번 주 가족 기록이에요. AI 총평은 하루 한 번 새로 만들어요.");
+  if(!ai && !DEMO && c?.date!==t && fsTried!==fsKey()+t) setTimeout(famSumLoad,0);
+  const rows=st.map(x=>`<li><span class="fs-n">${esc(x.p.name)}</span><span class="fs-bar" aria-hidden="true"><i style="width:${Math.round(x.days/days.length*100)}%;background:${pdot(x.p)}"></i></span><span class="fs-c">${x.days}일 · 답글 ${x.replies}${x.hearts?` · 하트 ${x.hearts}`:""}</span></li>`).join("");
+  return `<section class="fs-strip${S.fsOpen?" open":""}" aria-label="AI 가족 총평">
+    <button type="button" class="fs-head" data-act="fs-toggle" aria-expanded="${!!S.fsOpen}"><b>AI 가족 총평</b><span class="fs-line">${esc(line)}</span><i aria-hidden="true">›</i></button>
+    ${S.fsOpen?`<div class="fs-body"><p>${esc(text)}</p><ul class="fs-bars" aria-label="이번 주 가족마다 일기 쓴 날">${rows}</ul><small>이번 주 ${days.length}일 동안 쓴 날 · 답글 · 하트 숫자만 보고 만들어요 (일기 내용은 AI에게 보내지 않아요)</small></div>`:""}
+  </section>`; }
+function fsPatch(){ document.querySelectorAll(".fs-strip").forEach(el=>{ el.outerHTML=famSumStrip(); }); }
+async function famSumLoad(){
+  if(DEMO || !S.gid || !S.me || fsBusy) return;
+  const {t,days}=famWeek(), k=fsKey(); if(fsGet()?.date===t || fsTried===k+t) return;
+  fsTried=k+t; fsBusy=true;
+  const st=famStats();
+  try{
+    const r=await talkFetch(SPELL_API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({mode:"famsum",pid:S.me.id,dayN:days.length,
+      members:st.map(x=>({kind:x.p.type==="child"?"child":"parent",days:x.days,replies:x.replies,hearts:x.hearts,me:x.p.id===S.me.id}))})});
+    if(r?.line) ls.set(k,JSON.stringify({date:t,line:r.line,text:r.text,ids:st.map(x=>x.p.id)}));
+  }catch(e){ if(e.limit) ls.set(k,JSON.stringify({date:t,limit:true})); }   // 오늘 이미 만들었으면(다른 기기) 숫자 줄로 보여 줘요
+  fsBusy=false; fsPatch(); }
+
+/* ☑ 아이폰 '오늘 우리 집' 위젯 (2026-12-11, 2×2 할 일 세 줄): 줄은 앱 설정의 '위젯 할 일'(이 기기, ls iinote-wtodo), 비어 있으면 기본 세 줄
+   기본 줄은 앱에서 실제로 하면 저절로 체크 (내 일기를 올림 · 가족 일기를 엶 · 오늘의 질문으로 씀). 위젯에서 누른 체크는 앱 그룹에 남고,
+   앱이 열릴 때 getWidgetTodo 로 가져와 이 기기 체크(ls iinote-wtodo-chk)에 합쳐요. 아래 점 = 오늘 일기 쓴 가족 */
+const WTODO_DEF=["내 일기 쓰기","가족 일기 읽기","오늘 질문 답하기"];
+function wTodoLines(){ try{ const a=JSON.parse(ls.get("iinote-wtodo","[]")); return Array.isArray(a)?a.map(s=>String(s||"").trim().slice(0,20)).filter(Boolean).slice(0,3):[]; }catch(e){ return []; } }
+const wTodoSig = L => L.join("|");
+function wTodoChk(sig){ const t=todayStr(); let c=null; try{ c=JSON.parse(ls.get("iinote-wtodo-chk","null")); }catch(e){}
+  return c && c.date===t && c.sig===sig && Array.isArray(c.chk) ? c : {date:t,sig,chk:[false,false,false],at:0}; }
+function wTodoAuto(){ const t=todayStr(), me=S.me, d=me&&findDiary(me.id,t);
+  return [d?.status==="submitted", ls.get("iinote-wtodo-read","")===t, d?.status==="submitted" && !!d.prompt]; }
+function wTodoData(){
+  const custom=wTodoLines(), L=custom.length?custom:WTODO_DEF, sig=wTodoSig(L), c=wTodoChk(sig), auto=custom.length?[false,false,false]:wTodoAuto(), t=todayStr();
+  return {date:t, sig, at:c.at||0, items:L.map((x,i)=>({t:x, auto:!!auto[i]})), chk:L.map((_,i)=>!!c.chk[i]),
+    fam:sortedProfiles().map(p=>({c:pdot(p), on:submittedOn(p.id,t)})).slice(0,8)}; }
+// 가족 일기를 열어 보면 '가족 일기 읽기'를 체크해요 (화면을 그린 뒤 부름)
+function wTodoSeen(){
+  const t=todayStr(), sub=S.sub, home=(!S.tab||S.tab==="home") && !sub;
+  const d=sub?.type==="diary" && S.diaries.find(x=>x.id===sub.id);
+  if((d && d.profileId!==S.me?.id) || (!sub && S.tab==="day") || (home && IS_APP && hpage()==="diary")) if(ls.get("iinote-wtodo-read","")!==t) ls.set("iinote-wtodo-read",t); }
+// 위젯에서 누른 체크를 앱으로 가져와요 (새 앱부터. 예전 앱은 조용히 넘어가요)
+async function wTodoPull(){
+  const I=plug("Iinote"); if(!I || !IS_IOS) return;
+  let r=null; try{ r=await I.getWidgetTodo(); }catch(e){ return; }
+  let w=null; try{ w=JSON.parse(r?.json||"null"); }catch(e){} if(!w) return;
+  const cur=wTodoData(); if(w.date!==cur.date || w.sig!==cur.sig || !(+w.at>cur.at) || !Array.isArray(w.chk)) return;
+  ls.set("iinote-wtodo-chk",JSON.stringify({date:w.date,sig:w.sig,chk:[0,1,2].map(i=>!!w.chk[i]),at:+w.at}));
+  if(S.tab==="settings"||S.tab==="env") render(); else syncWidget(); }
+function wTodoRows(){
+  const L=wTodoLines(), D=wTodoData();
+  return `<div class="set-row wt-row"><span>위젯 할 일<small class="set-sub">아이폰 '오늘 우리 집' 위젯의 세 줄이에요. 비워 두면 ${WTODO_DEF.join(" · ")} (앱에서 하면 저절로 체크돼요)</small>
+    <span class="wt-ins">${[0,1,2].map(i=>`<span class="wt-in"><input type="checkbox" data-wtchk="${i}" aria-label="${i+1}번째 할 일 오늘 했어요" ${D.chk[i]||D.items[i]?.auto?"checked":""} ${D.items[i]?.auto?"disabled":""}><input type="text" data-wtodo="${i}" maxlength="20" value="${esc(L[i]||"")}" placeholder="${esc(WTODO_DEF[i])}" aria-label="위젯 할 일 ${i+1}"></span>`).join("")}</span></span></div>`; }
+function wTodoSave(){ const v=[...document.querySelectorAll("input[data-wtodo]")].map(x=>x.value.trim().slice(0,20)); ls.set("iinote-wtodo",JSON.stringify(v.filter(Boolean))); widgetsLast=""; syncWidget(); }
+function wTodoToggle(i,on){ const D=wTodoData(), c=wTodoChk(D.sig); c.chk[i]=on; c.at=Date.now(); ls.set("iinote-wtodo-chk",JSON.stringify(c)); syncWidget(); }
+
 // 앱 설정 (우리 가족 화면)
 function appSettings(){
   const rt=ls.get("iinote-remind",""), lk=lockOn();
@@ -9399,6 +9496,7 @@ function appSettings(){
     <div class="set-row"><span>가족 소식 알림<small class="set-sub">일기 · 댓글 · 도장 · 채팅이 오면 알려 주고 앱 아이콘에 숫자가 떠요</small></span><button type="button" class="btn btn-ghost sm" data-act="app-push">${S.pushState==="on"?"켜져 있어요":"알림 켜기"}</button></div>
     ${S.pushState==="on"?`<button type="button" class="link-btn np-more" data-act="np-open" aria-expanded="${!!S.npOpen}">알림 세부 설정 ${S.npOpen?"접기 ▴":"열기 ▾"}</button>${S.npOpen?npRows():""}`:""}
     <div class="set-row"><label class="app-sw" for="app-remind"><input type="checkbox" id="app-remind" ${rt?"checked":""}><span>일기 쓰기 알림<small class="set-sub">정한 시간에 "오늘 일기 썼나요?" 하고 알려 줘요. 오늘 이미 썼으면 내일부터</small></span></label><label class="sr" for="app-remind-time">알림 시간</label><input type="time" id="app-remind-time" class="app-time" value="${esc(rt||"20:00")}" ${rt?"":"disabled"}></div>
+    ${IS_IOS?wTodoRows():""}
     <div class="set-row"><label class="app-sw" for="app-buzz"><input type="checkbox" id="app-buzz" ${ls.get("iinote-buzz","1")!=="0"?"checked":""}><span>누를 때 진동<small class="set-sub">하트 · 도장 · 일기 올리기에서만 살짝 (아래 메뉴는 진동 없어요)</small></span></label></div>
     <div class="set-row"><label class="app-sw" for="app-lock"><input type="checkbox" id="app-lock" ${lk?"checked":""}><span>앱 잠금<small class="set-sub">앱을 열 때 지문 · 얼굴 · 휴대폰 잠금으로 확인해요 (30초 넘게 나갔다 오면 다시)</small></span></label></div>
     <div class="set-row"><span>앱 버전</span><span id="app-ver" class="muted"></span></div>
@@ -9408,11 +9506,12 @@ function appSettings(){
 function appAfterRender(){
   if(S.phase!=="app" || !S.me) return;
   if(appAfterRender.uid!==S.user?.uid){ appAfterRender.uid=S.user?.uid; clearBadge(); planRemind();
-    pushSetup(false).then(r=>{ S.pushState=r; }).catch(()=>{});
+    pushSetup(false).then(r=>{ S.pushState=r; }).catch(()=>{}); wTodoPull();
     if(S.wantHelp){ S.wantHelp=false; setTimeout(()=>acts["help-open"](),0); } }
   const av=document.getElementById("app-ver"); if(av) plug("App")?.getInfo?.().then(i=>{ if(i?.version) av.textContent=`${i.version} (${i.build})`; }).catch(()=>{});
   const hl=document.getElementById("help-list"); if(hl) hl.scrollTop=hl.scrollHeight;   // 도우미 채팅은 늘 맨 아래(새 말)부터
   famMenu();
+  wTodoSeen();
   syncWidget(); }
 // 우리 가족 설정 칸들: 열어 둔 칸(S.famOpen)만 펼치고 나머지는 제목만
 // (2026-10-07) 접고 펼치기는 없앴어요 — 모든 칸을 다 보여 줘요. 열어 달라고 한 칸(S.famOpen)이 있으면 그 칸으로 스크롤만
@@ -9442,7 +9541,7 @@ if(IS_APP){
   // 앱으로 돌아올 때: 아이콘 숫자 지우기 · 잠금 · 새 소식
   AP?.addListener("appStateChange", ({isActive})=>{
     if(!isActive){ if(!authing) leftAt=Date.now(); return; }   // 잠금 푸는 창 때문에 잠깐 나간 건 세지 않아요
-    clearBadge();
+    clearBadge(); wTodoPull();
     if(lockOn() && !authing && Date.now()-unlockedAt>60000 && leftAt && Date.now()-leftAt>30000 && leftAt-outAt>5000) showLock();
     if(S.phase==="app" && S.gid && leftAt && Date.now()-leftAt>60000) softRefresh(300);   // 쓰던 중이면 화면은 그대로
   });
@@ -9477,6 +9576,8 @@ if(IS_APP){
     if(t.id==="app-remind"){ const tm=document.getElementById("app-remind-time"); const ok=await setRemind(t.checked?(tm?.value||"20:00"):"");
       if(!ok) t.checked=false; if(tm) tm.disabled=!t.checked; if(ok) toast(t.checked?`매일 ${tm?.value||"20:00"}에 일기 쓰기를 알려 줄게요`:"일기 쓰기 알림을 껐어요"); }
     if(t.id==="app-remind-time" && ls.get("iinote-remind","")){ await setRemind(t.value||"20:00"); toast(`매일 ${t.value}에 알려 줄게요`); }
+    if(t.dataset?.wtodo!=null){ wTodoSave(); toast("위젯 할 일을 바꿨어요"); render(); }
+    if(t.dataset?.wtchk!=null){ wTodoToggle(+t.dataset.wtchk, t.checked); }
     if(t.id==="app-buzz"){ ls.set("iinote-buzz",t.checked?"1":"0"); if(t.checked) buzz("light"); }
     if(t.id?.startsWith("np-")){ const p=npref(); p[t.id.slice(3)]=t.checked; await savePrefs(p); render();
       toast(t.id==="np-sound"&&!t.checked?"알림이 조용히 와요":"알림 설정을 바꿨어요"); }
