@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>아이아이노트 사용 설명서</title>
+<meta name="description" content="가족이 함께 쓰는 일기장 아이아이노트를 이렇게 써요 — 가족 초대 · 일기 쓰기 · AI 다홍펜 선생님 · 받아쓰기 퀴즈 · 달력 · 사진첩 · 가족 채팅 · PDF 일기책">
+<meta property="og:title" content="아이아이노트 사용 설명서">
+<meta property="og:description" content="가족 초대 · 일기 쓰기 · AI 다홍펜 선생님 · 받아쓰기 퀴즈 · 사진첩 · 가족 채팅, 이렇게 써요">
+<meta property="og:image" content="https://iinote.co.kr/og.png">
+<meta property="og:url" content="https://iinote.co.kr/guide.html">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&display=swap">
+<style>
+/* ============================================================
+   📖 아이아이노트 사용 설명서 (iinote.co.kr/guide.html, 2026-12-11)
+   · 로그인 없이 누구나 보는 페이지예요. 로그인 · 파이어베이스 코드는 넣지 않아요.
+   · 블로그 · 앱스토어 · 문의 답장에 이 주소를 붙여요. 칸으로 바로 가려면 끝에 #s3 처럼.
+   · 글은 아래 <script> 의 GUIDE 에서 고쳐요. [제목, 사진 이름들, 줄들]
+     (앱 안 '사용설명서'(index.html 의 MAN)와 뜻이 같게 맞춰 두었어요)
+   · 사진은 img/guide/ 에 있어요. 예시 가족(둘러보기 ?demo) 화면을 찍은 것이라 실제 가족 정보는 없어요.
+   · 색은 앱과 같아요 (종이 #FBF6EE · 남색 글자 #1F2A44 · 다홍 #B8452D).
+   ============================================================ */
+:root{
+  --paper:#FBF6EE; --grid:#F1E9DC; --surface:#FFFDF9; --surface2:#F6EFE3;
+  --ink:#1F2A44; --ink2:#4E5870; --ink3:#767E91;
+  --line:#E7DDCD; --coral:#EF6F53; --coral-ink:#B8452D; --red:#A3293A;
+  --butter:#F4BE45; --sage:#3F7F70;
+  --sans:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  --serif:"Gowun Batang","AppleMyungjo","Batang",serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);line-height:1.7;word-break:keep-all;overflow-wrap:anywhere}
+a{color:inherit}
+/* 위 흰 머리줄 */
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;background:var(--surface);border-bottom:1px solid var(--line);padding:10px max(20px,env(safe-area-inset-right)) 10px max(20px,env(safe-area-inset-left))}
+.top .b{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;margin-right:auto;text-decoration:none;min-width:0}
+.top .b img{width:36px;height:36px;border-radius:9px;border:1px solid var(--line);flex:none}
+.top a.l{font-size:14.5px;font-weight:700;text-decoration:none;padding:8px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);white-space:nowrap}
+.top a.l.p{background:var(--ink);border-color:var(--ink);color:#fff}
+/* 앱 색 띠: 노트 여백선처럼 다홍 한 줄 + 모눈 */
+.band{height:10px;background:var(--red)}
+.hero-wrap{background-color:var(--surface2);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;border-bottom:1px solid var(--line)}
+.in{max-width:1080px;margin:0 auto;padding:0 max(20px,env(safe-area-inset-right)) 0 max(20px,env(safe-area-inset-left))}
+.hero{padding-top:34px;padding-bottom:30px}
+.hero h1{font:700 44px/1.25 var(--serif);margin:0;letter-spacing:-.5px}
+.hero p{font-size:17px;color:var(--ink2);margin:10px 0 0;max-width:40em}
+/* 차례 */
+.toc{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:26px 0 8px;padding:0;list-style:none}
+.toc a{display:flex;align-items:center;gap:9px;text-decoration:none;background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:9px 12px;font-weight:700;font-size:14.5px;min-width:0;line-height:1.35}
+.toc a span{font:700 16px var(--serif);color:var(--coral-ink);flex:none;min-width:1.2em}
+.toc a:hover{border-color:var(--ink)}
+.first{margin:14px 0 0;font-size:14.5px;color:var(--ink2)}
+.first b{color:var(--ink)}
+/* 칸 */
+.sec{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:28px;align-items:start;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:26px 28px;margin-top:16px}
+.sec.np{grid-template-columns:minmax(0,1fr)}
+.sec h2{display:flex;align-items:baseline;gap:10px;font:700 26px/1.3 var(--serif);margin:0 0 10px}
+.sec h2 i{font-style:normal;color:var(--coral-ink)}
+.sec ul{margin:0;padding:0;list-style:none}
+.sec li{position:relative;padding:7px 0 7px 20px;font-size:16px;border-top:1px dashed var(--line)}
+.sec li:first-child{border-top:0}
+.sec li::before{content:"";position:absolute;left:3px;top:17px;width:7px;height:7px;border-radius:50%;background:var(--coral)}
+.sec li b{font-weight:700}
+.shots{display:flex;gap:12px}
+.shots figure{margin:0}
+.shots img{width:200px;height:auto;border-radius:16px;border:1px solid var(--line);box-shadow:0 8px 20px rgba(31,42,68,.10);display:block;background:var(--paper)}
+.shots.two img{width:170px}
+.cta{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:34px 0 6px}
+.cta a{font-weight:700;font-size:16px;text-decoration:none;padding:12px 22px;border-radius:12px;background:var(--ink);color:#fff}
+.cta a.w{background:var(--surface);color:var(--ink);box-shadow:0 0 0 1.5px var(--ink) inset}
+.foot{display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:center;font-size:14px;padding:22px 20px 60px;color:var(--ink3)}
+.foot a{color:var(--coral-ink)}
+@media (max-width:860px){
+  .toc{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .sec{grid-template-columns:minmax(0,1fr);padding:22px 18px}
+  .shots{justify-content:center}
+  .shots img{width:min(60vw,240px)}
+  .shots.two img{width:min(42vw,200px)}
+}
+@media (max-width:600px){
+  .top{padding:9px 12px}.top .b{font-size:17px}.top .b img{width:30px;height:30px}.top a.l.w{display:none}.top a.l{padding:7px 11px;font-size:13.5px}
+  .hero{padding-top:24px;padding-bottom:22px}.hero h1{font-size:31px}.hero p{font-size:15.5px}
+  .toc a{font-size:13.5px;padding:8px 10px}
+  .sec h2{font-size:22px}.sec li{font-size:15px}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="b" href="./"><img src="icon.png" alt="">아이아이노트</a>
+  <a class="l w" href="./">웹에서 쓰기</a>
+  <a class="l p" href="https://apps.apple.com/kr/app/id6831842667" target="_blank" rel="noopener">App Store</a>
+</header>
+<div class="band" aria-hidden="true"></div>
+<div class="hero-wrap"><div class="in hero">
+  <h1>아이아이노트 사용 설명서</h1>
+  <p>엄마 · 아빠 · 아이가 함께 쓰고 서로 읽어 주는 가족 일기장이에요. 아이 일기는 AI 다홍펜 선생님이 맞춤법을 봐 줘요.</p>
+</div></div>
+<main class="in">
+  <ol class="toc" id="toc"></ol>
+  <p class="first"><b>처음이라면</b> 1 시작하기 → 2 화면 한눈에 → 3 일기 쓰기 → 4 아이 일기 쓰기 순서로 읽어 보세요. 휴대폰 · 아이패드 앱과 웹(iinote.co.kr)은 같은 일기장을 써요.</p>
+  <div id="secs"></div>
+  <div class="cta">
+    <a href="https://apps.apple.com/kr/app/id6831842667" target="_blank" rel="noopener">App Store에서 받기</a>
+    <a href="https://play.google.com/store/apps/details?id=kr.co.iinote.app" target="_blank" rel="noopener">Google Play에서 받기</a>
+    <a class="w" href="./">웹에서 바로 쓰기</a>
+  </div>
+</main>
+<p class="foot"><a href="terms.html">이용약관</a><a href="privacy.html">개인정보처리방침</a><span>이 페이지는 로그인 없이 보는 안내문이에요.</span></p>
+<script>
+// ✏️ 설명서 글은 여기서 고쳐요. [제목, [사진 이름…], [한 줄씩…]]
+//    사진 이름 = img/guide/이름.jpg · 한 줄 안에서 <b>굵게</b> 를 쓸 수 있어요.
+//    '앱'은 아이폰 · 안드로이드 앱, '웹'은 iinote.co.kr 이에요.
+const GUIDE = [
+  ["시작하기 · 가족 부르기", ["start", "family"], [
+    "<b>보호자</b>가 구글 · 카카오 · Apple 가운데 하나로 로그인하고 가족 일기장을 만들어요.",
+    "엄마 · 아빠 같은 다른 가족은 <b>우리 가족 설정</b>의 초대 코드나 초대 링크를 받아 로그인하면 같은 일기장에 들어와요.",
+    "아이는 계정이 없어도 돼요. 보호자가 아이 프로필을 만들고, 4자리 비밀번호를 걸 수도 있어요(선택).",
+    "아이 휴대폰은 보호자가 보낸 <b>휴대폰 연결 링크</b>를 한 번 누르면 바로 들어와요.",
+    "로그인 없이 먼저 구경하려면 <b>iinote.co.kr/?demo</b>(앱은 로그인 화면의 '먼저 둘러볼게요')로 들어와요. 예시 가족 일기장이 열리고, 거기서 쓴 것은 이 기기에만 남아요.",
+  ]],
+  ["화면 한눈에", ["home", "menu"], [
+    "홈에서 오늘 가족 중 누가 일기를 썼는지, 이번 주 기록표, 다가오는 일정을 한눈에 봐요.",
+    "맨 위 <b>AI 가족 총평</b>을 누르면 이번 주 가족 기록을 두세 문장으로 정리해 줘요.",
+    "위 막대의 <b>🔔</b>에는 새 소식이, 다홍색 <b>연필 단추</b>에는 일기 쓰기가 있어요.",
+    "<b>메뉴</b>(앱은 더보기)에 내 일기 · 설정 · 아이들 현황 · PDF · 사용설명서 · 상담이 모여 있어요.",
+    "한 기기를 아이와 함께 쓰면 메뉴의 <b>아이가 쓰기</b>에서 아이를 골라 바로 아이 일기를 써요.",
+  ]],
+  ["일기 쓰기", ["write"], [
+    "<b>연필 단추</b>를 누르면 오늘 일기 칸이 열려요. 어제 · 그저께 · 다른 날을 고르면 지난 날 일기도 써요.",
+    "날씨와 기분을 고르고 오늘 있었던 일을 적어요. 사진은 한 일기에 9장까지, 소리는 3분까지 넣어요.",
+    "본문에 <b>#낱말</b>을 쓰면 태그가 되어, 나중에 태그와 검색으로 모아 봐요.",
+    "<b>임시 저장</b>은 나만 보고, <b>올리기</b>(아이는 <b>제출하기</b>)를 누르면 가족이 함께 봐요.",
+    "쓰다가 나가도 괜찮아요. 쓰던 글은 이 기기에 남아 홈에서 이어 쓸 수 있어요.",
+  ]],
+  ["아이 일기 쓰기", ["kid-write"], [
+    "아이 쓰기 화면은 공책 줄 모양이에요. 쓸 거리가 없으면 <b>오늘의 질문</b>을 골라 써요.",
+    "아이 일기는 직접 손으로 써요. 붙여넣기는 안 되고, 보호자가 <b>최소 글자 수</b>를 정할 수 있어요.",
+    "<b>손글씨 일기 사진으로 쓰기</b>: 종이 일기장을 찍으면 AI가 글자로 옮겨 줘요. 우리 가족 설정에서 켜요.",
+    "<b>이야기로 일기 쓰기</b>(5~7세): 엄마 · 아빠와 나눈 3분 대화를 녹음하면 AI가 아이가 한 말로 일기를 만들어요. 보호자가 고쳐서 제출해요.",
+    "날마다 이어 쓰면 축하 화면이 뜨고 스티커판에 스티커가 모여요.",
+  ]],
+  ["AI 다홍펜 선생님", ["pen"], [
+    "아이가 일기를 다 쓰고 <b>AI 다홍펜 검사</b>를 누르면, 틀린 낱말을 형광펜으로 칠하고 칭찬과 응원 한마디를 해 줘요.",
+    "<b>스스로 고치기</b>: 칠한 곳을 아이가 찾아 고쳐요. 모르면 정답 보기를 누르고, 다 못 고쳐도 한 번 묻고 제출돼요. 초3부터는 늘 스스로예요.",
+    "<b>바로 고쳐 주기</b>: 7세 이하 · 초1 · 초2만 고를 수 있어요. AI가 고쳐 주고, 바뀐 곳을 소리 내어 읽어 봐요.",
+    "고치는 방법은 우리 가족 설정 › <b>AI 다홍펜 고치는 방법</b>에서 아이마다 골라요.",
+    "AI 답이 이상하면 일기 아래 <b>이상한 답변 알리기</b>를 눌러 주세요.",
+  ]],
+  ["받아쓰기 퀴즈", ["quiz"], [
+    "다홍펜이 고친 낱말이 받아쓰기 퀴즈로 저절로 모여요.",
+    "빈칸 객관식과 OX로 풀고, 세 번 연속 맞히면 익힌 낱말이 돼요.",
+    "아이는 홈 위 <b>받아쓰기</b>에서 풀고, 자주 틀린 낱말도 함께 봐요.",
+  ]],
+  ["가족 일기 읽고 응원하기", ["day"], [
+    "<b>하루</b>에서 같은 날 가족 일기를 나란히 읽어요. 아이 칸에는 다홍펜이 고친 곳과 칭찬도 보여요.",
+    "<b>하트</b>는 가족 누구나, <b>칭찬 도장</b>은 보호자가 아이 일기에 하나 찍어요. 같은 도장을 다시 누르면 지워져요.",
+    "<b>댓글 · 답글</b>로 이야기를 이어 가요.",
+    "위 <b>🔔</b>에 내 일기에 온 댓글 · 하트 · 도장이 모여요.",
+    "한 달 내내 쓰면 <b>개근상</b>, 20일 넘게 쓰면 <b>성실상</b>을 받아요.",
+  ]],
+  ["달력 · 일정", ["calendar"], [
+    "<b>달력</b>에서 날짜마다 누가 일기를 썼는지 보고, 날짜를 누르면 그날 하루로 가요.",
+    "일정은 <b>가족 모두</b> 또는 <b>나만 보기</b>로 넣어요. 보호자는 생일 같은 가족 기념일도 넣어요.",
+    "학교 시간표 사진을 올리면 AI가 칸 시간표로 만들어 줘요.",
+  ]],
+  ["사진첩 · 가족 채팅", ["album", "chat"], [
+    "<b>사진첩</b>: 가족 사진을 모아요. 찍은 날 · 누가 나왔는지 · 장소를 함께 남기고, 연도별 · 사람별 · 장소별로 모아 봐요.",
+    "<b>가족 채팅</b>: 답장과 반응 이모지로 이야기해요. 사진은 어른만 보낼 수 있어요.",
+    "90일이 지난 채팅은 저절로 지워져요.",
+  ]],
+  ["리포트 · 그래프 · 일기책", ["report", "kids"], [
+    "<b>AI 리포트</b>(보호자): 아이 일기의 한 주 · 한 달 총평과 다음에 해 볼 것을 받아요.",
+    "<b>아이들 현황 · 그래프</b>: 아이마다 일기를 쓴 날, 글자 수, 모은 스티커가 보여요.",
+    "<b>PDF 일기책</b>: 기간과 사람, 쪽 모양 10가지 가운데 골라 일기책을 만들어요.",
+    "보호자는 일기 · 댓글을 <b>엑셀 파일</b>로 받아 둘 수 있어요(메뉴 › PDF · 백업).",
+  ]],
+  ["프로필 · 꾸미기", [], [
+    "내 얼굴을 누르면 <b>사진</b> · <b>캐릭터</b> · <b>캡처한 그림</b> 가운데 골라요.",
+    "좋아하는 캐릭터를 캡처해 넣으면 바탕을 지우고 얼굴로 맞춰 줘요.",
+    "화면 디자인(털실 스웨터 · 원고지 · 밤하늘 등)과 일기 글씨체를 바꿀 수 있어요. 내 화면에만 바뀌어요.",
+    "아이는 캐릭터 · 배경 사진 · 하고 싶은 말을 직접 바꾸고, 이름 · 생일 · 비밀번호는 보호자가 바꿔요.",
+  ]],
+  ["앱에서 더 할 수 있는 것", [], [
+    "가족이 일기 · 댓글 · 도장 · 채팅을 남기면 휴대폰 <b>알림</b>으로 알려 줘요. 웹에서는 🔔 새 소식에서 모아 봐요.",
+    "정한 시간에 <b>일기 쓰기 알림</b>을 받을 수 있어요.",
+    "환경 설정에서 <b>앱 잠금</b>(지문 · 얼굴)과 누를 때 진동을 정해요.",
+    "휴대폰 홈 화면에 <b>위젯</b>을 두면 앱을 열지 않아도 가족 소식을 볼 수 있어요.",
+  ]],
+  ["기록은 어디에 남나요", [], [
+    "일기 · 사진 · 소리 · 댓글 · 채팅 · 일정은 <b>같은 가족 그룹 구성원만</b> 볼 수 있고, 운영자도 내용을 보지 않아요.",
+    "화면 밝기 · 글씨 같은 편의 설정과 쓰다 만 일기는 이 기기에만 남아요.",
+    "AI에는 다홍펜 검사 · 이야기 일기 · 손글씨 옮기기를 누른 때만 그 글(또는 사진)을 보내 답을 받아요.",
+    "일기 · 댓글은 쓴 사람이 언제든 지울 수 있어요. 내 설정 › 계정 › <b>내 계정과 기록 지우기</b>를 누르면 내 기록이 모두 지워져요.",
+  ]],
+  ["궁금할 때 · 알리고 싶을 때", ["help"], [
+    "메뉴의 <b>AI 챗봇 상담</b>(앱은 더보기 아래 <b>개발자와 상담</b>)에 물어보면 AI가 먼저 답하고, 필요하면 관리자가 직접 답해요.",
+    "캡처한 화면을 사진으로 붙여 보낼 수 있어요.",
+    "불편한 글 · 이상한 AI 답변 · 고장은 <b>신고하기</b>로 알려 주세요.",
+    "상담에서 나눈 내용은 관리자가 확인하고 관리해요.",
+  ]],
+];
+// 아래는 화면을 그리는 부분이에요 (보통은 고칠 필요 없어요)
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+const bold = s => esc(s).replace(/&lt;b&gt;(.*?)&lt;\/b&gt;/g, "<b>$1</b>");   // <b> 만 살려요
+document.getElementById("toc").innerHTML = GUIDE.map(([t], i) => `<li><a href="#s${i + 1}"><span>${i + 1}</span>${esc(t)}</a></li>`).join("");
+document.getElementById("secs").innerHTML = GUIDE.map(([t, pics, lines], i) => {
+  const shots = pics.length ? `<div class="shots${pics.length > 1 ? " two" : ""}">${pics.map(p => `<figure><img src="img/guide/${p}.jpg" alt="${esc(t)} 화면" loading="lazy" width="600" height="1299"></figure>`).join("")}</div>` : "";
+  return `<section class="sec${shots ? "" : " np"}" id="s${i + 1}"><div><h2><i>${i + 1}.</i>${esc(t)}</h2><ul>${lines.map(l => `<li>${bold(l)}</li>`).join("")}</ul></div>${shots}</section>`;
+}).join("");
+// 주소 끝에 #s3 처럼 칸 번호가 있으면 그 칸으로 (블로그에서 바로 가기)
+if (location.hash) setTimeout(() => document.querySelector(location.hash)?.scrollIntoView(), 50);
+</script>
+</body>
+</html>
