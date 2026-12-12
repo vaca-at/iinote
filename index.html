@@ -9459,15 +9459,20 @@ async function famSumLoad(){
 /* ☑ 아이폰 '오늘 우리 집' 위젯 (2026-12-11, 2×2 할 일 세 줄): 줄은 앱 설정의 '위젯 할 일'(이 기기, ls iinote-wtodo), 비어 있으면 기본 세 줄
    기본 줄은 앱에서 실제로 하면 저절로 체크 (내 일기를 올림 · 가족 일기를 엶 · 오늘의 질문으로 씀). 위젯에서 누른 체크는 앱 그룹에 남고,
    앱이 열릴 때 getWidgetTodo 로 가져와 이 기기 체크(ls iinote-wtodo-chk)에 합쳐요. 아래 점 = 오늘 일기 쓴 가족 */
-const WTODO_DEF=["내 일기 쓰기","가족 일기 읽기","오늘 질문 답하기"];
+/* 2026-12-12 기본 세 줄을 '일기 · 일기 · 일상'으로: 오늘 일기 쓰기 · 아이 일기에 댓글 쓰기(아이가 없거나 내가 아이면 가족 일기) · 물 많이 마시기(손으로 체크) */
+const wKids=()=>S.me?.type!=="child" && S.profiles.some(p=>p.type==="child" && p.id!==S.me?.id);
+const WTODO_DEF_FN=()=>["오늘 일기 쓰기", wKids()?"아이 일기에 댓글 쓰기":"가족 일기에 댓글 쓰기", "물 많이 마시기"];
+const WTODO_DEF=["오늘 일기 쓰기","아이 일기에 댓글 쓰기","물 많이 마시기"];
 function wTodoLines(){ try{ const a=JSON.parse(ls.get("iinote-wtodo","[]")); return Array.isArray(a)?a.map(s=>String(s||"").trim().slice(0,20)).filter(Boolean).slice(0,3):[]; }catch(e){ return []; } }
 const wTodoSig = L => L.join("|");
 function wTodoChk(sig){ const t=todayStr(); let c=null; try{ c=JSON.parse(ls.get("iinote-wtodo-chk","null")); }catch(e){}
   return c && c.date===t && c.sig===sig && Array.isArray(c.chk) ? c : {date:t,sig,chk:[false,false,false],at:0}; }
 function wTodoAuto(){ const t=todayStr(), me=S.me, d=me&&findDiary(me.id,t);
-  return [d?.status==="submitted", ls.get("iinote-wtodo-read","")===t, d?.status==="submitted" && !!d.prompt]; }
+  const t0=new Date(t+"T00:00").getTime(), kids=wKids(), dm=new Map(S.diaries.map(x=>[x.id,x])), pm=new Map(S.profiles.map(x=>[x.id,x]));
+  const cmt=!!me && S.comments.some(c=>{ if(c.deleted || c.profileId!==me.id || (c.createdAt||0)<t0) return false; const dd=dm.get(c.diaryId); if(!dd || dd.profileId===me.id) return false; return !kids || pm.get(dd.profileId)?.type==="child"; });
+  return [d?.status==="submitted", cmt, false]; }
 function wTodoData(){
-  const custom=wTodoLines(), L=custom.length?custom:WTODO_DEF, sig=wTodoSig(L), c=wTodoChk(sig), auto=custom.length?[false,false,false]:wTodoAuto(), t=todayStr();
+  const custom=wTodoLines(), L=custom.length?custom:WTODO_DEF_FN(), sig=wTodoSig(L), c=wTodoChk(sig), auto=custom.length?[false,false,false]:wTodoAuto(), t=todayStr();
   return {date:t, sig, at:c.at||0, items:L.map((x,i)=>({t:x, auto:!!auto[i]})), chk:L.map((_,i)=>!!c.chk[i]),
     fam:sortedProfiles().map(p=>({c:pdot(p), on:submittedOn(p.id,t)})).slice(0,8)}; }
 // 가족 일기를 열어 보면 '가족 일기 읽기'를 체크해요 (화면을 그린 뒤 부름)
@@ -9485,8 +9490,8 @@ async function wTodoPull(){
   if(S.tab==="settings"||S.tab==="env") render(); else syncWidget(); }
 function wTodoRows(){
   const L=wTodoLines(), D=wTodoData();
-  return `<div class="set-row wt-row"><span>위젯 할 일<small class="set-sub">아이폰 '오늘 우리 집' 위젯의 세 줄이에요. 비워 두면 ${WTODO_DEF.join(" · ")} (앱에서 하면 저절로 체크돼요)</small>
-    <span class="wt-ins">${[0,1,2].map(i=>`<span class="wt-in"><input type="checkbox" data-wtchk="${i}" aria-label="${i+1}번째 할 일 오늘 했어요" ${D.chk[i]||D.items[i]?.auto?"checked":""} ${D.items[i]?.auto?"disabled":""}><input type="text" data-wtodo="${i}" maxlength="20" value="${esc(L[i]||"")}" placeholder="${esc(WTODO_DEF[i])}" aria-label="위젯 할 일 ${i+1}"></span>`).join("")}</span></span></div>`; }
+  return `<div class="set-row wt-row"><span>위젯 할 일<small class="set-sub">아이폰 '오늘 우리 집' 위젯의 세 줄이에요. 비워 두면 ${WTODO_DEF_FN().join(" · ")} (일기 · 댓글은 앱에서 하면 저절로 체크돼요)</small>
+    <span class="wt-ins">${[0,1,2].map(i=>`<span class="wt-in"><input type="checkbox" data-wtchk="${i}" aria-label="${i+1}번째 할 일 오늘 했어요" ${D.chk[i]||D.items[i]?.auto?"checked":""} ${D.items[i]?.auto?"disabled":""}><input type="text" data-wtodo="${i}" maxlength="20" value="${esc(L[i]||"")}" placeholder="${esc(WTODO_DEF_FN()[i])}" aria-label="위젯 할 일 ${i+1}"></span>`).join("")}</span></span></div>`; }
 function wTodoSave(){ const v=[...document.querySelectorAll("input[data-wtodo]")].map(x=>x.value.trim().slice(0,20)); ls.set("iinote-wtodo",JSON.stringify(v.filter(Boolean))); widgetsLast=""; syncWidget(); }
 function wTodoToggle(i,on){ const D=wTodoData(), c=wTodoChk(D.sig); c.chk[i]=on; c.at=Date.now(); ls.set("iinote-wtodo-chk",JSON.stringify(c)); syncWidget(); }
 
