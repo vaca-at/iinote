@@ -218,6 +218,8 @@ document.getElementById("secs").innerHTML = GUIDE.map(([t, pics, lines], i) => {
 // 주소 끝에 #s3 처럼 칸 번호가 있으면 그 칸으로 (블로그에서 바로 가기)
 if (location.hash) setTimeout(() => document.querySelector(location.hash)?.scrollIntoView(), 50);
 </script>
+<!-- 🧩 오른쪽 위 '다른 앱 구경' 메뉴 (앱 목록은 moontr 저장소 apps-menu.js 한 곳에서 고쳐요) -->
+<script src="https://moontr.site/apps-menu.js" data-app="iinote" defer></script>
 <!-- 방문 수: moontr.site 관리자 허브 홈에 '📖 설명서 · 아이아이노트' 로 모여요 (이 설명서 페이지만 세요) -->
 <script type="module" src="https://moontr.site/visit.js?app=guide-iinote"></script>
 </body>
